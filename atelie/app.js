@@ -34,6 +34,8 @@
   /* ---------- ponte ---------- */
   var chave = (/[#&]k=([\w-]{20,200})/.exec(location.hash) || [])[1];
   try { if (chave) localStorage.setItem(KEY + '-k', chave); else chave = localStorage.getItem(KEY + '-k'); } catch (e) {}
+  /* o código fica no endereço, para o ícone da Tela de Início já nascer ligado */
+  if (chave && location.hash.indexOf(chave) < 0 && history.replaceState) history.replaceState(null, '', '#k=' + chave);
   try { var velho = JSON.parse(localStorage.getItem(KEY)); if (velho && velho.fila) S = velho; } catch (e) {}
   var nCb = 0;
   function pede(q, fim) {
