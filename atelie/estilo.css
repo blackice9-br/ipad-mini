@@ -1,0 +1,58 @@
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#0B1B1E;color:#EEF3F2;font-family:-apple-system,"Helvetica Neue",Helvetica,sans-serif;font-size:19px;line-height:1.35;-webkit-tap-highlight-color:transparent;-webkit-user-select:none}
+#app{max-width:960px;margin:0 auto;padding:20px 24px 130px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;-webkit-appearance:none;border-radius:0}
+.topo{display:flex;align-items:center;margin-bottom:20px;min-height:52px}
+.cresce{flex:1;min-width:0}
+h1{font-size:34px;line-height:1.1;font-weight:600;margin:0;letter-spacing:-.5px}
+h2{font-size:21px;font-weight:600;margin:28px 0 12px}
+.m{color:#A3B5B6}
+.p{font-size:16px}
+.volta{background:#EEF3F2;color:#0B1B1E;font-weight:600;height:52px;padding:0 22px;border-radius:26px;margin-right:18px}
+.card{background:#122629;border-radius:22px;padding:20px;margin-bottom:14px}
+.linha{display:flex;align-items:center;width:100%;border-bottom:1px solid #21383C;padding:13px 0;min-height:58px}
+.linha:last-child{border-bottom:0}
+.linha b{font-weight:500}
+.g{font-weight:600;white-space:nowrap;padding-left:14px;font-size:22px}
+.bola{width:44px;height:44px;border-radius:22px;margin-right:16px;flex:none}
+.marca{width:36px;height:36px;border-radius:18px;border:2.5px solid #728789;margin-right:16px;flex:none;text-align:center;line-height:31px;font-weight:700;color:#0B1B1E}
+.ok .marca{background:#9CCFE2;border-color:#9CCFE2}
+.ok .nome,.ok .g{color:#728789}
+.ok .nome{text-decoration:line-through}
+.atual .marca{border-color:#9CCFE2}
+.atual .nome{color:#9CCFE2;font-weight:600}
+.wip{display:flex;align-items:center;width:100%;background:#1A3236}
+.cta{position:fixed;left:0;right:0;bottom:0;background:#0B1B1E;padding:14px 24px 22px;border-top:1px solid #21383C}
+.cta div{max-width:912px;margin:0 auto}
+.cta button{display:block;width:100%;height:76px;border-radius:38px;background:#9CCFE2;color:#0A0A0A;font-size:25px;font-weight:600;text-align:center}
+.pesando{text-align:center;padding:30px 20px}
+.pesando .q{font-size:32px;font-weight:600;line-height:1.15}
+.pesando .n{font-size:110px;line-height:1.1;font-weight:600;letter-spacing:-3px}
+.pesando .n small{font-size:44px;font-weight:400;color:#A3B5B6;letter-spacing:0}
+.rel{font-size:104px;line-height:1.1;font-weight:600;letter-spacing:-3px;text-align:center}
+.barra{height:10px;border-radius:5px;background:#21383C;overflow:hidden;margin:16px 0}
+.barra i{display:block;height:10px;background:#9CCFE2}
+.pil{display:inline-block;height:48px;line-height:46px;padding:0 20px;border-radius:24px;border:1px solid #2E4A4F;margin:0 8px 10px 0;font-size:17px;font-weight:500;white-space:nowrap}
+.pil.on{background:#EEF3F2;color:#0B1B1E;border-color:#EEF3F2}
+.etapas{display:flex;background:#1A3236;border-radius:28px;padding:5px;margin-bottom:20px}
+.etapas button{flex:1;height:50px;border-radius:25px;text-align:center;color:#A3B5B6;font-weight:500}
+.etapas .on{background:#EEF3F2;color:#0B1B1E}
+.etapas .feito{color:#9CCFE2}
+.passo{align-items:flex-start}
+.passo .d{color:#A3B5B6;font-size:18px;margin-top:4px}
+.tm{height:44px;line-height:42px;padding:0 16px;border-radius:22px;border:1px solid #9CCFE2;color:#9CCFE2;white-space:nowrap;margin-left:12px;font-size:17px;flex:none}
+.tm.on{background:#9CCFE2;color:#0A0A0A}
+.lk{color:#9CCFE2;font-weight:500;padding:14px 22px 14px 0;min-height:48px}
+.centro{text-align:center}
+.centro .lk{padding:14px 12px}
+input{font:inherit;color:#EEF3F2;background:#122629;border:1px solid #2E4A4F;border-radius:26px;height:54px;width:100%;padding:0 22px;-webkit-appearance:none;margin-bottom:14px}
+input.peso{width:130px;margin:0 0 0 14px;border-radius:16px;text-align:center;font-size:24px;padding:0 8px}
+.passa{width:56px;height:56px;border-radius:28px;background:#1A3236;font-size:30px;line-height:52px;text-align:center;flex:none}
+.vazio{color:#A3B5B6;padding:30px 0}
+.bom{color:#9FD8B0;font-weight:600}
+.alerta{background:#2A2516;color:#F0C66A}
+.col2 .b2{margin-top:0}
+#aviso{position:fixed;left:50%;bottom:130px;width:440px;margin-left:-220px;padding:16px 20px;border-radius:26px;background:#EEF3F2;color:#0B1B1E;text-align:center;font-weight:600;display:none}
+@media (min-width:1000px){.col2{display:flex}.col2 .b1{width:46%;margin-right:20px}.col2 .b2{flex:1;min-width:0}}
+[data-a]{cursor:pointer}
