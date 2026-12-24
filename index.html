@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>iPad mini</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="iPad mini">
+<link rel="apple-touch-icon" href="icone.png">
+<style>
+body{margin:0;background:#14201d;color:#f3efe4;font-family:"Avenir Next","Helvetica Neue",Helvetica,sans-serif;font-size:18px;line-height:1.4}
+.wrap{max-width:680px;margin:0 auto;padding:36px 24px 60px}
+h1{font-size:40px;line-height:1.1;margin:0 0 6px;font-weight:600}
+h2{font-size:22px;margin:36px 0 8px;font-weight:600}
+p{margin:0 0 14px;color:#c3cdc6}
+table{width:100%;border-collapse:collapse}
+td{padding:10px 0;border-bottom:1px solid #2f413b;vertical-align:top}
+td.v{text-align:right;color:#c3cdc6;padding-left:16px}
+td.ok{color:#8fd6a4}
+td.no{color:#f2a07b}
+button{display:block;width:100%;padding:16px;border:0;border-radius:8px;background:#f2c14e;color:#14201d;font:600 19px "Avenir Next","Helvetica Neue",sans-serif;-webkit-appearance:none}
+button[disabled]{opacity:.5}
+canvas{display:block;width:100%;height:240px;background:#0d1614;border-radius:8px;margin:14px 0}
+#toque{height:130px;line-height:130px;text-align:center;border:2px dashed #4b6259;border-radius:8px;color:#c3cdc6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Teste do iPad mini</h1>
+<p>Rode o teste de desempenho, toque na área de toque e mande os prints desta página.</p>
+
+<h2>Desempenho</h2>
+<button id="rodar">Rodar teste (uns 15 segundos)</button>
+<canvas id="tela" width="680" height="240"></canvas>
+<table id="perf"></table>
+
+<h2>Toque</h2>
+<div id="toque">Encoste vários dedos aqui</div>
+
+<h2>Aparelho</h2>
+<table id="info"></table>
+
+<h2>Recursos do navegador</h2>
+<table id="rec"></table>
+</div>
+<script src="teste.js"></script>
+</body>
+</html>
