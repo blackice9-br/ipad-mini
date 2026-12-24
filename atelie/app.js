@@ -37,6 +37,22 @@
   /* o código fica no endereço, para o ícone da Tela de Início já nascer ligado */
   if (chave && location.hash.indexOf(chave) < 0 && history.replaceState) history.replaceState(null, '', '#k=' + chave);
   try { var velho = JSON.parse(localStorage.getItem(KEY)); if (velho && velho.fila) S = velho; } catch (e) {}
+  /* Sem a ponte: receitas trancadas em receitas.txt (AES), abertas com o código do dono. */
+  var senha = (/[#&]s=([a-z0-9]{12})/.exec(location.hash) || [])[1], trancado = null, erroSenha = '';
+  try { if (senha) localStorage.setItem(KEY + '-s', senha); else senha = localStorage.getItem(KEY + '-s'); } catch (e) {}
+  function buscaTranca() {
+    var x = new XMLHttpRequest(); x.open('GET', 'atelie/receitas.txt?t=' + Date.now(), true);
+    x.onload = function () { if (x.status !== 200) return x.onerror(); trancado = x.responseText; if (senha) { if (!S.base || S.sel !== trancado.slice(0, 80)) setTimeout(destranca, 50); else marcaSenha(); } };
+    x.onerror = function () { rede = 'erro'; if (!S.base) { erroSenha = 'Sem internet. Tente de novo em instantes.'; pinta(); } };
+    x.send();
+  }
+  function marcaSenha() { rede = 'local'; if (location.hash.indexOf(senha) < 0 && history.replaceState) history.replaceState(null, '', '#s=' + senha); status(); }
+  function destranca() {
+    try { S.base = JSON.parse(sjcl.decrypt(senha, trancado)); }
+    catch (e) { senha = null; try { localStorage.removeItem(KEY + '-s'); } catch (e2) {} erroSenha = 'O código não confere. Confira e tente de novo.'; pinta(); return; }
+    S.vb = 'local'; S.sel = trancado.slice(0, 80); erroSenha = ''; try { localStorage.setItem(KEY + '-s', senha); } catch (e3) {}
+    guarda(); marcaSenha(); if (!digitando() || !S.base) pinta(); else { document.activeElement.blur(); pinta(); }
+  }
   var nCb = 0;
   function pede(q, fim) {
     var nome = 'cb' + (++nCb) + '_' + Date.now(), sc = document.createElement('script'), acabou = false, t0 = Date.now();
@@ -118,6 +134,7 @@
   /* ---------- telas ---------- */
   function vai(t) { tela = t; ui.cur = null; ui.et = null; ui.pz = ''; ui.apaga = 0; pinta(); window.scrollTo(0, 0); }
   function txtStatus() {
+    if (!chave) return 'Funcionando só neste iPad';
     var n = Object.keys(S.fila).length;
     if (rede === 'erro') return n ? 'Sem conexão. ' + pl(n, 'mudança guardada', 'mudanças guardadas') + ' aqui' : 'Sem conexão. Tentando de novo';
     if (rede === 'indo' && !ultima) return 'Conectando…';
@@ -136,6 +153,8 @@
     h = topo(false, 'Ateliê', '<span id="st">' + txtStatus() + '</span>') + '<div class="m" id="rel" style="font-size:34px">' + hora(Date.now()) + '</div></div>';
     if (ws.length) h += '<h2 style="margin-top:0">Em andamento</h2>' + ws.map(function (b) { var f = fase(b), r = rec(b.rid);
       return bt('card wip', 'abre', b.id, '<span class="bola" style="background:' + cor(r) + '"></span><span class="cresce"><span style="font-size:23px;font-weight:600;display:block">' + esc(b.rname) + '</span><span class="m">' + f[0] + ', ' + f[1] + '</span></span><span class="m">' + pl(b.n, 'batida', 'batidas') + '</span>'); }).join('');
+    var ft = chave ? [] : Object.keys(S.fila).map(function (k) { return S.fila[k]; }).filter(function (b) { return !b.wip && !b.del; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    if (ft.length) h += '<h2>Terminadas neste iPad</h2><div class="card" style="padding:6px 20px">' + ft.slice(0, 5).map(function (b) { var d = new Date(b.date); return '<div class="linha"><span class="cresce">' + esc(b.rname) + '</span><span class="m">' + pl(b.n, 'batida', 'batidas') + ', ' + dois(d.getDate()) + '/' + dois(d.getMonth() + 1) + '</span></div>'; }).join('') + '</div>';
     h += '<h2>Receitas</h2><input id="busca" placeholder="Buscar receita" autocorrect="off" autocapitalize="off" value="' + esc(ui.q) + '"><div>' + bt('pil' + (ui.cat === '' ? ' on' : ''), 'cat', '', 'Todas') + (rs.some(function (r) { return r.fv; }) ? bt('pil' + (ui.cat === '*' ? ' on' : ''), 'cat', '*', 'Favoritas') : '') + cats.map(function (c) { return bt('pil' + (ui.cat === c ? ' on' : ''), 'cat', c, esc(c)); }).join('') + '</div>';
     return h + '<div id="lista">' + tLista(q) + '</div>';
   }
@@ -203,15 +222,18 @@
   }
   function agua(p) { var z = parseFloat(String(ui.pz).replace(',', '.')) || 0, f = p - z; if (!z) return ''; return '<p style="margin:14px 0 0;font-size:21px">' + (f > 2 ? '<b>Coloque ' + g(f) + ' g de água fria e mixe.</b>' + (f / p > 0.12 ? '<br><span class="m p">Faltou ' + virg(f / p * 100, 0) + '%. Se ficou calda grudada na panela, raspe antes.</span>' : '') : f < -2 ? 'Passou ' + g(-f) + ' g do previsto. Pode seguir assim.' : '<span class="bom">Está no peso.</span>') + '</p>'; }
   function chip(k, m) { var on = curto && curto.k === tela.id + k; return '<button class="tm' + (on ? ' on' : '') + '" data-a="curto" data-v="' + k + '" data-m="' + m + '"' + (on ? ' id="curto"' : '') + '>' + (on ? mmss(curto.end - Date.now()) : m < 1 ? Math.round(m * 60) + ' s' : virg(m, 1) + ' min') + '</button>'; }
-  function tEspera() { return topo(false, 'Ateliê', '') + '</div><div class="card">Falta ligar este iPad às suas receitas. Abra aqui o link que aparece na página do script do Google, que termina com um código longo.</div>'; }
+  function tEspera() { return topo(false, 'Ateliê', '') + '</div>' + (senha && !erroSenha ? '<p class="vazio">Abrindo suas receitas. Pode levar alguns segundos.</p>' : '<div class="card"><p style="margin:0 0 16px">Digite o código das receitas. Só precisa uma vez.</p><input id="cod" placeholder="Código" autocorrect="off" autocapitalize="off" autocomplete="off" style="font-size:26px;text-align:center" value="' + esc(ui.cod || '') + '"><p id="codm" style="margin:0;color:#F2A68B">' + esc(erroSenha) + '</p></div>' + cta('entra', 'Abrir receitas')); }
   function pinta() {
     var y = window.pageYOffset; ui.pintou = Date.now();
-    app.innerHTML = !chave ? tEspera() : tela.p === 'rec' ? tRec() : tela.p === 'pesar' ? tPesar() : tela.p === 'bater' ? tBater() : tHome();
+    app.innerHTML = !chave && !S.base ? tEspera() : tela.p === 'rec' ? tRec() : tela.p === 'pesar' ? tPesar() : tela.p === 'bater' ? tBater() : tHome();
     window.scrollTo(0, y);
   }
 
   /* ---------- ações ---------- */
   var A = {
+    entra: function () { var c = lim((document.getElementById('cod') || {}).value || '').replace(/[^a-z0-9]/g, ''); ui.cod = c;
+      if (c.length !== 12) { document.getElementById('codm').textContent = 'O código tem 12 letras e números.'; return; }
+      senha = c; erroSenha = ''; document.activeElement.blur(); pinta(); if (trancado) setTimeout(destranca, 60); else buscaTranca(); },
     home: function () { vai({ p: 'home' }); }, abre: function (v) { abre(v); }, rec: function (v) { ui.n = 1; vai({ p: 'rec', id: v }); },
     cat: function (v) { ui.cat = v; pinta(); }, menos: function () { ui.n = Math.max(1, (ui.n || 1) - 1); pinta(); }, mais: function () { ui.n = Math.min(8, (ui.n || 1) + 1); pinta(); },
     comeca: function () { var r = rec(tela.id); if (r) vai({ p: 'pesar', id: cria(r, ui.n || 1) }); },
@@ -235,7 +257,7 @@
     tmin: function (v) { muda(tela.id, function (b) { b.tm = { min: +v, left: +v * 60000, end: 0, run: false, fim: false }; }); pinta(); },
     tgo: function () { muda(tela.id, function (b) { var t = relogio(b); b.tm = t.run ? { min: t.min, left: t.left, end: 0, run: false, fim: false } : { min: t.min, left: t.left, end: agora() + t.left, run: true, fim: false }; }); pinta(); },
     fim: function () { muda(tela.id, function (b) { var t = agora(); b.bat = relogio(b).min; b.wip = false; b.ini = b.date; b.date = iso(t); if (b.mat0) b.mat = Math.round(((b.mat1 ? new Date(b.mat1).getTime() : t) - new Date(b.mat0)) / 60000);
-      b.ord = null; b.done = null; b.tm = null; b.got = null; b.prev = null; b.late = null; b.et = null; b.semMat = null; }); vai({ p: 'home' }); aviso('Foi para o caderno. Anote a prova no iPhone'); },
+      b.ord = null; b.done = null; b.tm = null; b.got = null; b.prev = null; b.late = null; b.et = null; b.semMat = null; }); vai({ p: 'home' }); aviso(chave ? 'Foi para o caderno. Anote a prova no iPhone' : 'Batida terminada e guardada neste iPad'); },
     apaga: function () { if (!ui.apaga) { ui.apaga = 1; pinta(); setTimeout(function () { if (ui.apaga) { ui.apaga = 0; pinta(); } }, 4000); return; } muda(tela.id, function (b) { b.del = true; }); vai({ p: 'home' }); aviso('Produção descartada'); },
     curto: function (v, el) { var k = tela.id + v; curto = curto && curto.k === k ? null : { k: k, end: Date.now() + +el.getAttribute('data-m') * 60000 }; pinta(); }
   };
@@ -263,5 +285,6 @@
   window.addEventListener('hashchange', function () { var m = /[#&]k=([\w-]{20,200})/.exec(location.hash); if (m && m[1] !== chave) { try { localStorage.setItem(KEY + '-k', m[1]); } catch (e) {} location.reload(); } }, false);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) ciclo(); }, false);
   window.addEventListener('online', ciclo, false);
-  pinta(); ciclo();
+  document.addEventListener('keydown', function (ev) { if (ev.keyCode === 13 && ev.target.id === 'cod') A.entra(); }, false);
+  pinta(); if (chave) ciclo(); else buscaTranca();
 }());
